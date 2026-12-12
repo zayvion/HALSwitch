@@ -28,6 +28,12 @@ struct DriverRow: View {
                     } else if let endpoint = driver.endpoints.first {
                         Text(direction(endpoint)).foregroundStyle(.secondary)
                     }
+                    if driver.hiddenOnly {
+                        Text(tr("驱动已加载，设备不在系统声音列表中显示。", "The driver is loaded. Its devices are hidden from Sound settings."))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if driver.block == nil && driver.needsRepair {
                         Text(tr("停用前需确认修复 Info.plist 权限", "Review Info.plist permissions before disabling"))
                             .font(.callout).foregroundStyle(.secondary)
@@ -36,7 +42,7 @@ struct DriverRow: View {
                         Text(tr("暂无活动设备，可停用插件", "No active devices. Plug-in can be disabled."))
                             .font(.callout).foregroundStyle(.secondary)
                     }
-                    if let warning = driver.block?.message ?? (driver.pending ? Block.restart.message : nil) {
+                    if let warning = driver.block?.message ?? pendingMessage {
                         Text(warning).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -54,7 +60,7 @@ struct DriverRow: View {
                         Text(verbatim: driver.bundle)
                         Text(verbatim: driver.version + "  " + driver.team)
                         ForEach(driver.endpoints, id: \.uid) { endpoint in
-                            Text(verbatim: endpoint.name + " · " + direction(endpoint))
+                            Text(verbatim: endpoint.name + " · " + direction(endpoint) + hiddenLabel(endpoint))
                         }
                         if driver.stored {
                             Text(tr("原插件已保管，恢复时将校验签名和文件摘要。", "Original plug-in stored. Restore verifies the signature and digest."))
@@ -82,19 +88,36 @@ struct DriverRow: View {
             }
             if expanded {
                 ForEach(driver.endpoints, id: \.uid) { endpoint in
-                    Text(verbatim: endpoint.name + " · " + direction(endpoint)).padding(.leading, 48)
+                    Text(verbatim: endpoint.name + " · " + direction(endpoint) + hiddenLabel(endpoint)).padding(.leading, 48)
                 }
             }
         }
         .padding(14)
     }
 
+    /// 2026-12-13: A disabled plug-in can remain loaded even without a visible device.
+    /// Launching the host app is relevant only when restoring a device.
+    private var pendingMessage: String? {
+        guard driver.pending else { return nil }
+        if driver.stored {
+            return tr("驱动已移出，系统尚未卸载此插件。",
+                      "Driver moved. The plug-in is still loaded.")
+        }
+        return Block.restart.message
+    }
+
     /// Never label a missing or unverified package as enabled.
     private var state: String {
         if driver.pending { return tr("待生效", "Pending") }
         if driver.block != nil { return tr("受限", "Restricted") }
+        if driver.hiddenOnly { return tr("已启用（隐藏）", "Enabled (hidden)") }
         if driver.installed && driver.endpoints.isEmpty { return tr("已安装", "Installed") }
         return driver.stored ? tr("已停用", "Disabled") : tr("已启用", "Enabled")
+    }
+
+    /// Mixed plug-ins need individual visibility labels in the expanded list.
+    private func hiddenLabel(_ endpoint: Endpoint) -> String {
+        endpoint.hidden == true ? tr("（隐藏）", " (hidden)") : ""
     }
 
     /// Show only the directions actually reported by Core Audio.

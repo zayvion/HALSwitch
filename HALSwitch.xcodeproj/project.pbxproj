@@ -9,14 +9,17 @@
 /* Begin PBXBuildFile section */
 		0B8EC975AEC9CD98265B6FA9 /* Driver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A609E8FA395CC4F2DC4FB47B /* Driver.swift */; };
 		0D08544582C4E3393C884A34 /* ChangeRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 153C1B64D1B386A276ADBF17 /* ChangeRequest.swift */; };
+		110BBD9658057EB1AA796373 /* Sparkle-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 9748DDDEE0C836FEAFF07439 /* Sparkle-LICENSE.txt */; };
+		157DC9DAE41C1B1C8B2D2292 /* UpdatePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF6B9BB2A2EDDF0493701251 /* UpdatePolicy.swift */; };
 		15ADCD1415F3027D2FB5FB6D /* HALSwitchHelper in Embed helper */ = {isa = PBXBuildFile; fileRef = 0F7CCCADBB05A1A87858B2FC /* HALSwitchHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		19EB68AC554998DD6FC5D82E /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FCE8A91C8DDB493392419C55 /* Cocoa.framework */; };
+		214850CCA2CA4EB2B3CC911D /* ReleaseNotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89D40E47F42040C293EBD20C /* ReleaseNotesView.swift */; };
 		2573F46684ACE524C9813E63 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBC253531736D37B65C97135 /* main.swift */; };
 		2BA7A423C15C288F4B5A93A4 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8E7E15619AE7D75BD03711C /* Dashboard.swift */; };
 		3099C7859BEB9520D4EA07BD /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E161EE2A2D95E35F7346E752 /* AudioService.swift */; };
 		347D46E8D3A811A9CAA8057E /* Driver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A609E8FA395CC4F2DC4FB47B /* Driver.swift */; };
 		34EF232538D184D6707A069F /* Release.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED370A5A2CBB69B989FBA3DB /* Release.swift */; };
-		402600E0C40D67674B842CB6 /* Release.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED370A5A2CBB69B989FBA3DB /* Release.swift */; };
+		36967E240145C71EDA691302 /* UpdateInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEDD1D84F05E3B2BC9C6BC6F /* UpdateInstaller.swift */; };
 		47B06E6D5B58DACDEA8C9559 /* Vault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531D818925FD5A871B07CD0A /* Vault.swift */; };
 		52072755FED06BACB3464E8B /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 239F2320BF00445D65BED4DD /* AboutView.swift */; };
 		52BD579608EB0A26FCE044BA /* HelperSeal.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB9D9AF71F7E0A9E2EC660E /* HelperSeal.swift */; };
@@ -30,8 +33,11 @@
 		85F7351BA213D0132572FD88 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DE821070C7DEF71C7BF597C4 /* Assets.xcassets */; };
 		8799633CBED3836DA426B68C /* Integrity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E5F82AAFF90B3C076EFEDC3 /* Integrity.swift */; };
 		87AE4688F58D758A33160FD6 /* CoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B82FC8A650F73D13B18B26A /* CoreTests.swift */; };
+		9F5BFA6D0D836DD6EFC3516E /* UpdatePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF6B9BB2A2EDDF0493701251 /* UpdatePolicy.swift */; };
 		A309802AB878256DED82631C /* Vault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531D818925FD5A871B07CD0A /* Vault.swift */; };
+		A7FDB8AA95E0AD80A6AC391B /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = FF1C39227D8B8DEB67CA1027 /* Sparkle */; };
 		AD117C046C5D7827C772A02A /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E161EE2A2D95E35F7346E752 /* AudioService.swift */; };
+		AE63814D114F700360BD7734 /* HALSwitchUpdater.app in Embed update installer */ = {isa = PBXBuildFile; fileRef = 32C73769FB48D0155AC666A0 /* HALSwitchUpdater.app */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		B3D91232E7E62775A10F8562 /* Release.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED370A5A2CBB69B989FBA3DB /* Release.swift */; };
 		B64109A6E6994A04E46D37C5 /* Vault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531D818925FD5A871B07CD0A /* Vault.swift */; };
 		B93E72143A5DDE7FB23F53DB /* HALSwitchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC1FB031D821BC4405F09E88 /* HALSwitchApp.swift */; };
@@ -40,6 +46,8 @@
 		E13FC6E82866F9F1757D8197 /* Language.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F42F54BB015B505B87DEF8D /* Language.swift */; };
 		E77700F0C98E2B3E77A36887 /* ChangeRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 153C1B64D1B386A276ADBF17 /* ChangeRequest.swift */; };
 		E7AF0CBFD3E476B45CF3C2A0 /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E161EE2A2D95E35F7346E752 /* AudioService.swift */; };
+		FA38DCAD8DC98BFD6CFEA44C /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 48A30B742C0FF4E1C743659B /* Cocoa.framework */; };
+		FCC2A4B18A518E0590989DC8 /* UpdatePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF6B9BB2A2EDDF0493701251 /* UpdatePolicy.swift */; };
 		FD8FACBF9DE016D9D91DBB09 /* DriverRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFBD551269E843B3D1C108F7 /* DriverRow.swift */; };
 /* End PBXBuildFile section */
 
@@ -50,6 +58,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 1D915DF5EFD6C0A68C154BBA;
 			remoteInfo = HALSwitchHelper;
+		};
+		69D8DF58D43E8BC903674804 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8F652B2F2CDF5515BA25350C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1401D82420753DE2CF434204;
+			remoteInfo = HALSwitchUpdater;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -65,6 +80,17 @@
 			name = "Embed helper";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A6E3402AE56182786EA5D27D /* Embed update installer */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+				AE63814D114F700360BD7734 /* HALSwitchUpdater.app in Embed update installer */,
+			);
+			name = "Embed update installer";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -74,20 +100,27 @@
 		239F2320BF00445D65BED4DD /* AboutView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AboutView.swift; path = Views/AboutView.swift; sourceTree = "<group>"; };
 		2E5F82AAFF90B3C076EFEDC3 /* Integrity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Integrity.swift; sourceTree = "<group>"; };
 		3080744A6526470024C5A081 /* HALSwitch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HALSwitch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		32C73769FB48D0155AC666A0 /* HALSwitchUpdater.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HALSwitchUpdater.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		48A30B742C0FF4E1C743659B /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
 		531D818925FD5A871B07CD0A /* Vault.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Vault.swift; sourceTree = "<group>"; };
 		5F42F54BB015B505B87DEF8D /* Language.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Language.swift; path = Entry/Language.swift; sourceTree = "<group>"; };
 		6B82FC8A650F73D13B18B26A /* CoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoreTests.swift; sourceTree = "<group>"; };
+		89D40E47F42040C293EBD20C /* ReleaseNotesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ReleaseNotesView.swift; path = Views/ReleaseNotesView.swift; sourceTree = "<group>"; };
+		9748DDDEE0C836FEAFF07439 /* Sparkle-LICENSE.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = "Sparkle-LICENSE.txt"; sourceTree = "<group>"; };
 		9BC040239398795FD1F54986 /* Administrator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Administrator.swift; path = Services/Administrator.swift; sourceTree = "<group>"; };
 		A609E8FA395CC4F2DC4FB47B /* Driver.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Driver.swift; sourceTree = "<group>"; };
 		AA4919F7490845C57A01FC10 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B8E7E15619AE7D75BD03711C /* Dashboard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Dashboard.swift; path = ViewModels/Dashboard.swift; sourceTree = "<group>"; };
+		BAFABEAE7A78020042A9D49B /* Updater.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Updater.entitlements; sourceTree = "<group>"; };
 		BE73F725D57B64ADADBD8943 /* DrawIcon.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DrawIcon.swift; sourceTree = "<group>"; };
 		C949E3B8AA25FE8AB44B01EC /* MainView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MainView.swift; path = Views/MainView.swift; sourceTree = "<group>"; };
 		CBC253531736D37B65C97135 /* main.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		CEDD1D84F05E3B2BC9C6BC6F /* UpdateInstaller.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpdateInstaller.swift; sourceTree = "<group>"; };
 		DAB9D9AF71F7E0A9E2EC660E /* HelperSeal.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HelperSeal.swift; sourceTree = DERIVED_FILE_DIR; };
 		DB71365B90DAE6DB7EC3B016 /* CoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC1FB031D821BC4405F09E88 /* HALSwitchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HALSwitchApp.swift; path = Entry/HALSwitchApp.swift; sourceTree = "<group>"; };
 		DE821070C7DEF71C7BF597C4 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DF6B9BB2A2EDDF0493701251 /* UpdatePolicy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpdatePolicy.swift; sourceTree = "<group>"; };
 		DFBD551269E843B3D1C108F7 /* DriverRow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DriverRow.swift; path = Views/DriverRow.swift; sourceTree = "<group>"; };
 		E161EE2A2D95E35F7346E752 /* AudioService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AudioService.swift; sourceTree = "<group>"; };
 		ED370A5A2CBB69B989FBA3DB /* Release.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Release.swift; sourceTree = "<group>"; };
@@ -109,6 +142,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				19EB68AC554998DD6FC5D82E /* Cocoa.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6B533ACEFDC24E67EFFB1A86 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FA38DCAD8DC98BFD6CFEA44C /* Cocoa.framework in Frameworks */,
+				A7FDB8AA95E0AD80A6AC391B /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -141,6 +183,7 @@
 				9BC040239398795FD1F54986 /* Administrator.swift */,
 				B8E7E15619AE7D75BD03711C /* Dashboard.swift */,
 				239F2320BF00445D65BED4DD /* AboutView.swift */,
+				89D40E47F42040C293EBD20C /* ReleaseNotesView.swift */,
 				DFBD551269E843B3D1C108F7 /* DriverRow.swift */,
 				C949E3B8AA25FE8AB44B01EC /* MainView.swift */,
 				AA4919F7490845C57A01FC10 /* Info.plist */,
@@ -154,6 +197,7 @@
 			isa = PBXGroup;
 			children = (
 				FCE8A91C8DDB493392419C55 /* Cocoa.framework */,
+				48A30B742C0FF4E1C743659B /* Cocoa.framework */,
 			);
 			name = "OS X";
 			sourceTree = "<group>";
@@ -167,6 +211,7 @@
 				2E5F82AAFF90B3C076EFEDC3 /* Integrity.swift */,
 				ED370A5A2CBB69B989FBA3DB /* Release.swift */,
 				531D818925FD5A871B07CD0A /* Vault.swift */,
+				DF6B9BB2A2EDDF0493701251 /* UpdatePolicy.swift */,
 			);
 			name = Shared;
 			path = Shared;
@@ -191,6 +236,7 @@
 				02EAA5A792ADC7138487143A /* Tests */,
 				9D6573940617CD32E1516021 /* Scripts */,
 				DAB9D9AF71F7E0A9E2EC660E /* HelperSeal.swift */,
+				AE49CD1045FFEE159F8B0BFD /* HALSwitchUpdater */,
 			);
 			sourceTree = "<group>";
 		};
@@ -209,6 +255,7 @@
 				3080744A6526470024C5A081 /* HALSwitch.app */,
 				0F7CCCADBB05A1A87858B2FC /* HALSwitchHelper */,
 				DB71365B90DAE6DB7EC3B016 /* CoreTests.xctest */,
+				32C73769FB48D0155AC666A0 /* HALSwitchUpdater.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -223,9 +270,40 @@
 			path = Scripts;
 			sourceTree = "<group>";
 		};
+		AE49CD1045FFEE159F8B0BFD /* HALSwitchUpdater */ = {
+			isa = PBXGroup;
+			children = (
+				CEDD1D84F05E3B2BC9C6BC6F /* UpdateInstaller.swift */,
+				BAFABEAE7A78020042A9D49B /* Updater.entitlements */,
+				9748DDDEE0C836FEAFF07439 /* Sparkle-LICENSE.txt */,
+			);
+			name = HALSwitchUpdater;
+			path = HALSwitchUpdater;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		1401D82420753DE2CF434204 /* HALSwitchUpdater */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9FC878FCA19B478CE7E91CA3 /* Build configuration list for PBXNativeTarget "HALSwitchUpdater" */;
+			buildPhases = (
+				173147C8075451B0DE8BDE20 /* Sources */,
+				6B533ACEFDC24E67EFFB1A86 /* Frameworks */,
+				FFD4C69B0C9ECB60B66C43BD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HALSwitchUpdater;
+			packageProductDependencies = (
+				FF1C39227D8B8DEB67CA1027 /* Sparkle */,
+			);
+			productName = HALSwitchUpdater;
+			productReference = 32C73769FB48D0155AC666A0 /* HALSwitchUpdater.app */;
+			productType = "com.apple.product-type.application";
+		};
 		1D915DF5EFD6C0A68C154BBA /* HALSwitchHelper */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 402E66AE819BD0CF1D522534 /* Build configuration list for PBXNativeTarget "HALSwitchHelper" */;
@@ -268,11 +346,13 @@
 				53B5DC13E2880EA80216E4DE /* Frameworks */,
 				E561EB6B4A7CE53B1CEB2CF6 /* Resources */,
 				97DC3A4BAD5794CFCC9CE108 /* Embed helper */,
+				A6E3402AE56182786EA5D27D /* Embed update installer */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				B7EA578815E65A4F41F60E1C /* PBXTargetDependency */,
+				985686DCEC7A600F5EBEBDB0 /* PBXTargetDependency */,
 			);
 			name = HALSwitch;
 			productName = HALSwitch;
@@ -298,6 +378,9 @@
 			);
 			mainGroup = 4226351C146230B2A1B10584;
 			minimizedProjectReferenceProxies = 0;
+			packageReferences = (
+				00A3B98C2584246D3E9C0F8C /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 100;
 			productRefGroup = 8B1F737C954CB2F2515CEAC7 /* Products */;
 			projectDirPath = "";
@@ -306,6 +389,7 @@
 				886E5792E97C6B76392EC6BE /* HALSwitch */,
 				1D915DF5EFD6C0A68C154BBA /* HALSwitchHelper */,
 				3788515233998EF066AA4F67 /* CoreTests */,
+				1401D82420753DE2CF434204 /* HALSwitchUpdater */,
 			);
 		};
 /* End PBXProject section */
@@ -323,6 +407,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				85F7351BA213D0132572FD88 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FFD4C69B0C9ECB60B66C43BD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				110BBD9658057EB1AA796373 /* Sparkle-LICENSE.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -353,6 +445,15 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		173147C8075451B0DE8BDE20 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				36967E240145C71EDA691302 /* UpdateInstaller.swift in Sources */,
+				FCC2A4B18A518E0590989DC8 /* UpdatePolicy.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		2C8D8C875091112B520E585C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -361,7 +462,6 @@
 				E77700F0C98E2B3E77A36887 /* ChangeRequest.swift in Sources */,
 				347D46E8D3A811A9CAA8057E /* Driver.swift in Sources */,
 				7AA0EB02679B02567DDB4B09 /* Integrity.swift in Sources */,
-				402600E0C40D67674B842CB6 /* Release.swift in Sources */,
 				A309802AB878256DED82631C /* Vault.swift in Sources */,
 				2573F46684ACE524C9813E63 /* main.swift in Sources */,
 			);
@@ -378,6 +478,7 @@
 				B3D91232E7E62775A10F8562 /* Release.swift in Sources */,
 				B64109A6E6994A04E46D37C5 /* Vault.swift in Sources */,
 				87AE4688F58D758A33160FD6 /* CoreTests.swift in Sources */,
+				9F5BFA6D0D836DD6EFC3516E /* UpdatePolicy.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -391,6 +492,7 @@
 				6C4699CBA3C2BC0C343953A9 /* Administrator.swift in Sources */,
 				2BA7A423C15C288F4B5A93A4 /* Dashboard.swift in Sources */,
 				52072755FED06BACB3464E8B /* AboutView.swift in Sources */,
+				214850CCA2CA4EB2B3CC911D /* ReleaseNotesView.swift in Sources */,
 				FD8FACBF9DE016D9D91DBB09 /* DriverRow.swift in Sources */,
 				819BFBA3304DB4D4E91A27D6 /* MainView.swift in Sources */,
 				E7AF0CBFD3E476B45CF3C2A0 /* AudioService.swift in Sources */,
@@ -400,12 +502,19 @@
 				34EF232538D184D6707A069F /* Release.swift in Sources */,
 				47B06E6D5B58DACDEA8C9559 /* Vault.swift in Sources */,
 				52BD579608EB0A26FCE044BA /* HelperSeal.swift in Sources */,
+				157DC9DAE41C1B1C8B2D2292 /* UpdatePolicy.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		985686DCEC7A600F5EBEBDB0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = HALSwitchUpdater;
+			target = 1401D82420753DE2CF434204 /* HALSwitchUpdater */;
+			targetProxy = 69D8DF58D43E8BC903674804 /* PBXContainerItemProxy */;
+		};
 		B7EA578815E65A4F41F60E1C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = HALSwitchHelper;
@@ -421,14 +530,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GITHUB_OWNER = zayvion;
 				GITHUB_REPO = HALSwitch;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 0.1.1;
+				MARKETING_VERSION = 0.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = cn.lzllzl.HALSwitch;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.0;
@@ -440,11 +549,11 @@
 			buildSettings = {
 				CODE_SIGN_IDENTITY = "-";
 				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 0.1.1;
+				MARKETING_VERSION = 0.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = cn.lzllzl.HALSwitch.Helper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -500,8 +609,29 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		B2E95E06E611C4CFB7FF2601 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HALSwitchUpdater/Updater.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cn.lzllzl.HALSwitch.Updater;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
@@ -516,6 +646,26 @@
 				SDKROOT = macosx;
 			};
 			name = Release;
+		};
+		C66D08AE477C40A0194989BD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HALSwitchUpdater/Updater.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cn.lzllzl.HALSwitch.Updater;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
 		};
 		D5609FAEC54CC214AEF3A907 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -533,11 +683,11 @@
 			buildSettings = {
 				CODE_SIGN_IDENTITY = "-";
 				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 0.1.1;
+				MARKETING_VERSION = 0.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = cn.lzllzl.HALSwitch.Helper;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -551,14 +701,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GITHUB_OWNER = zayvion;
 				GITHUB_REPO = HALSwitch;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 0.1.1;
+				MARKETING_VERSION = 0.1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = cn.lzllzl.HALSwitch;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.0;
@@ -656,6 +806,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		9FC878FCA19B478CE7E91CA3 /* Build configuration list for PBXNativeTarget "HALSwitchUpdater" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B2E95E06E611C4CFB7FF2601 /* Release */,
+				C66D08AE477C40A0194989BD /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		E9E74EE9285D8191EAE43C1F /* Build configuration list for PBXNativeTarget "HALSwitch" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -666,6 +825,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		00A3B98C2584246D3E9C0F8C /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		FF1C39227D8B8DEB67CA1027 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 00A3B98C2584246D3E9C0F8C /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 8F652B2F2CDF5515BA25350C /* Project object */;
 }

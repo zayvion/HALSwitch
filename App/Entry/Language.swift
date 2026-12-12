@@ -29,7 +29,8 @@ extension Block {
         case .locked: return tr("另一个操作正在执行，请稍后重新检测", "Another change is in progress. Scan again shortly")
         case .rolledBack: return tr("恢复校验失败，插件已退回保管区，请核对文件", "Restore verification failed. Plug-in returned to storage. Check files.")
         case .volume: return tr("原目录和保管区不在同一卷，未移动文件", "Directories are on different volumes. Nothing moved")
-        case .restart: return tr("待生效，请重启或启动所属软件", "Pending. Restart or open the host app")
+        case .restart: return tr("驱动已放回，请启动所属软件。若设备仍未出现，请重启 Mac。",
+                                 "Driver restored. Open the host app. If the device is still missing, restart your Mac.")
         }
     }
 }

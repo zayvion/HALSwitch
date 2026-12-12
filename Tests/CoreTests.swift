@@ -50,6 +50,39 @@ final class CoreTests: XCTestCase {
     }
     private var quiet: Inventory { Inventory(visible: ["other"]) }
 
+    /// Hidden devices still participate in the worker’s busy check and confirmation.
+    func testHiddenDriverSafety() throws {
+        var device = endpoint("hidden")
+        device.hidden = true
+        var inventory = quiet
+        inventory.devices[bundle] = [device]
+        let row = try XCTUnwrap(vault.list(inventory).first)
+        XCTAssertTrue(row.hiddenOnly)
+        XCTAssertNil(row.block)
+        XCTAssertFalse(inventory.visible.contains(device.uid))
+
+        var busy = endpoint("hidden", busy: true)
+        busy.hidden = true
+        inventory.devices[bundle] = [busy]
+        let used = try XCTUnwrap(vault.list(inventory).first)
+        XCTAssertEqual(used.block, .busy)
+        XCTAssertNotEqual(used.token, row.token)
+
+        inventory.devices[bundle] = [device, endpoint("other")]
+        XCTAssertFalse(try XCTUnwrap(vault.list(inventory).first).hiddenOnly)
+        var stored = row
+        stored.stored = true
+        XCTAssertFalse(stored.hiddenOnly)
+    }
+
+    /// Old journals omit the optional visibility flag and must remain restorable.
+    func testLegacyEndpointVisibility() throws {
+        let original = endpoint("legacy")
+        let data = try JSONEncoder().encode(original)
+        XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("hidden"))
+        XCTAssertEqual(try JSONDecoder().decode(Endpoint.self, from: data), original)
+    }
+
     /// A driver may be installed without currently exporting a device.
     private func installIdleDriver() throws {
         let factory = UUID().uuidString
@@ -300,8 +333,8 @@ final class CoreTests: XCTestCase {
 
     /// Reject malformed tags and exclude drafts and previews.
     func testVersionPolicy() throws {
-        XCTAssertNil(Release.repository("", "HALSwitch"))
-        XCTAssertNil(Release.repository("team", "../repo"))
+        XCTAssertNil(UpdateTarget.repository("", "HALSwitch"))
+        XCTAssertNil(UpdateTarget.repository("team", "../repo"))
         XCTAssertTrue(try Release(tag_name: "v1.10.0", body: nil, draft: false, prerelease: false).newer(than: "1.9.0"))
         XCTAssertFalse(try Release(tag_name: "v1.0.0", body: nil, draft: false, prerelease: false).newer(than: "1.9.0"))
         XCTAssertEqual(Version("1.0.0"), Version("v1.0.0"))
@@ -311,12 +344,50 @@ final class CoreTests: XCTestCase {
         }
     }
 
-    /// Verify daily deduplication, manual override and rate limiting.
-    func testSchedule() {
-        XCTAssertFalse(Release.due(now: 86400, last: 1, retry: 0, manual: false))
-        XCTAssertTrue(Release.due(now: 86401, last: 1, retry: 0, manual: false))
-        XCTAssertTrue(Release.due(now: 2, last: 1, retry: 0, manual: true))
-        XCTAssertFalse(Release.due(now: 2, last: 1, retry: 3, manual: true))
+    /// Each new process bypasses the daily limit once, including after an offline launch.
+    func testLaunchSchedule() {
+        for _ in 0..<2 {
+            var schedule = UpdateSchedule()
+            XCTAssertTrue(schedule.shouldCheck(.launch, automatic: true, now: 2, last: 1, retry: 5))
+            XCTAssertFalse(schedule.shouldCheck(.launch, automatic: true, now: 3, last: 1, retry: 0))
+            XCTAssertFalse(schedule.shouldCheck(.periodic, automatic: true, now: 86400, last: 1, retry: 0))
+            XCTAssertTrue(schedule.shouldCheck(.periodic, automatic: true, now: 86401, last: 1, retry: 0))
+            XCTAssertFalse(schedule.shouldCheck(.periodic, automatic: true, now: 4, last: 0, retry: 5))
+            XCTAssertTrue(schedule.shouldCheck(.periodic, automatic: true, now: 5, last: 1, retry: 5))
+        }
+    }
+
+    /// Disabling automatic checks still permits manual checks and an immediate re-enable check.
+    func testAutomaticOptOut() {
+        var schedule = UpdateSchedule()
+        XCTAssertFalse(schedule.shouldCheck(.launch, automatic: false, now: 2, last: 0, retry: 0))
+        XCTAssertFalse(schedule.shouldCheck(.periodic, automatic: false, now: 2, last: 0, retry: 0))
+        XCTAssertTrue(schedule.shouldCheck(.manual, automatic: false, now: 2, last: 1, retry: 0))
+        XCTAssertTrue(schedule.shouldCheck(.enabled, automatic: true, now: 2, last: 1, retry: 0))
+    }
+
+    /// A reminder is per version per launch. A timer must not revive a dismissed alert.
+    func testUpdateReminder() {
+        var schedule = UpdateSchedule()
+        XCTAssertTrue(schedule.announce("v1.2.3"))
+        XCTAssertFalse(schedule.announce("1.2.3"))
+        XCTAssertFalse(schedule.announce("v1.2.4-beta"))
+        XCTAssertTrue(schedule.announce("v1.2.4"))
+        var nextLaunch = UpdateSchedule()
+        XCTAssertTrue(nextLaunch.announce("v1.2.4"))
+    }
+
+    /// A valid tag pins both URLs. A downgrade, prerelease or unexpected path can never reach Sparkle.
+    func testInstallationTarget() throws {
+        let target = try XCTUnwrap(UpdateTarget(owner: "zayvion", name: "HALSwitch", tag: "v1.10.0", installed: "1.9.0"))
+        let root = "https://github.com/zayvion/HALSwitch/releases/download/v1.10.0/"
+        XCTAssertEqual(target.feed.absoluteString, root + "appcast.xml")
+        XCTAssertEqual(target.archive.absoluteString, root + "HALSwitch-1.10.0-universal.dmg")
+        XCTAssertEqual(target.version, "1.10.0")
+        for tag in ["1.9.0", "v1.8.5", "v1.0.0/other", "2.0.0?url=x", "v2.0.0-beta", ""] {
+            XCTAssertNil(UpdateTarget(owner: "team", name: "app", tag: tag, installed: "1.9.0"))
+        }
+        XCTAssertNil(UpdateTarget(owner: "team@other", name: "app", tag: "2.0.0", installed: "1.0.0"))
     }
 }
 
@@ -327,5 +398,78 @@ private extension Vault {
         let request = try ChangeRequest(arguments: [disable ? "disable" : "restore", token])
         let reply = try perform(request, scan: scan)
         if let reason = try request.results(reply)[0] { throw reason }
+    }
+}
+
+/// Exercise local launch history without changing the developer's application preferences.
+final class ReleaseNotesHistoryTests: XCTestCase {
+    /// 2026-12-13: Reopening, skipping releases and rolling back must preserve the highest seen version.
+    func testPresentationAcrossLaunches() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let history = ReleaseNotesHistory(defaults: defaults)
+        XCTAssertFalse(history.shouldPresent("—"))
+        XCTAssertTrue(history.shouldPresent("0.1.2"))
+        history.didPresent("0.1.2")
+
+        let reopened = ReleaseNotesHistory(defaults: try XCTUnwrap(UserDefaults(suiteName: suite)))
+        XCTAssertFalse(reopened.shouldPresent("0.1.2"))
+        XCTAssertTrue(reopened.shouldPresent("0.1.10"))
+        reopened.didPresent("0.1.10")
+        XCTAssertFalse(reopened.shouldPresent("0.1.3"))
+        reopened.didPresent("0.1.3")
+        XCTAssertFalse(reopened.shouldPresent("0.1.10"))
+        XCTAssertTrue(reopened.shouldPresent("1.0.0"))
+    }
+}
+
+/// Simulate the public update sources without depending on an active Pages deployment.
+final class ReleaseFeedTests: XCTestCase {
+    private let repository = "zayvion/HALSwitch"
+
+    /// A valid feed provides notes and completes without contacting GitHub Releases.
+    func testStaticFeed() async throws {
+        let release = try await Release.latest(repository: repository) { request in
+            let url = try XCTUnwrap(request.url)
+            XCTAssertEqual(url.absoluteString, "https://zayvion.github.io/HALSwitch/version.json")
+            let json = #"{"tag_name":"v1.2.3","draft":false,"prerelease":false,"body":"notes"}"#
+            let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            return (Data(json.utf8), response)
+        }
+        XCTAssertEqual(release.body, "notes")
+        XCTAssertTrue(try release.newer(than: "1.2.2"))
+    }
+
+    /// Reject preview data and recover through the public stable release redirect.
+    func testPreviewFallback() async throws {
+        let release = try await Release.latest(repository: repository) { request in
+            if request.httpMethod == "GET" {
+                let json = #"{"tag_name":"v2.0.0","draft":false,"prerelease":true}"#
+                return (Data(json.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+            }
+            XCTAssertEqual(request.httpMethod, "HEAD")
+            XCTAssertEqual(request.url?.absoluteString, "https://github.com/zayvion/HALSwitch/releases/latest")
+            let tag = URL(string: "https://github.com/zayvion/HALSwitch/releases/tag/v1.0.0")!
+            return (Data(), HTTPURLResponse(url: tag, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        XCTAssertEqual(release.tag_name, "v1.0.0")
+        XCTAssertNil(release.body)
+    }
+
+    /// A timeout followed by a foreign redirect cannot establish a valid release.
+    func testRejectForeignRedirect() async throws {
+        do {
+            _ = try await Release.latest(repository: repository) { request in
+                if request.httpMethod == "GET" {
+                    throw URLError(.timedOut)
+                }
+                let url = URL(string: "https://github.com/other/HALSwitch/releases/tag/v3.0.0")!
+                return (Data(), HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+            }
+            XCTFail("Unexpected release")
+        } catch Block.unknown {
+            // Expected when the final URL belongs to another repository.
+        }
     }
 }

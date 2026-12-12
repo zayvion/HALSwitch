@@ -80,10 +80,43 @@ enum Administrator {
         case .restore:
             prompt = tr("HALSwitch 请求恢复已确认的虚拟声卡。", "Allow HALSwitch to restore the reviewed virtual audio plug-ins.")
         }
+        let arguments = [bootstrap, "HALSwitch", helper.path, helperDigest] + request.arguments
+        return try request.results(authorize(prompt, arguments: arguments))
+    }
+
+    /// 2026-12-13: Signal only the system audio daemon once. Verify a replacement PID
+    /// before returning. No driver paths or user-provided commands enter this script.
+    static func restartAudio() throws {
+        let script = #"""
+        set -eu
+        previous=$(/usr/bin/pgrep -x -u _coreaudiod coreaudiod)
+        /usr/bin/killall -TERM -u _coreaudiod coreaudiod
+        for attempt in 1 2 3 4 5 6 7 8
+        do
+            /bin/sleep 1
+            current=$(/usr/bin/pgrep -x -u _coreaudiod coreaudiod || true)
+            if [ -n "$current" ] && [ "$current" != "$previous" ]; then
+                echo restarted
+                exit 0
+            fi
+        done
+        exit 1
+        """#
+        let prompt = tr("HALSwitch 请求重启音频服务，将短暂中断所有用户的音频。",
+                        "Restart audio for all users. Playback and recording will briefly stop.")
+        switch try authorize(prompt, arguments: [script, "HALSwitch"]) {
+        case "restarted": return
+        case "cancelled": throw Block.cancelled
+        case "denied": throw Block.permission
+        default: throw Block.unknown
+        }
+    }
+
+    /// Share the system prompt and response transport. Each operation validates its own reply.
+    private static func authorize(_ prompt: String, arguments: [String]) throws -> String {
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        task.arguments = ["-e", authorization, prompt, bootstrap, "HALSwitch", helper.path, helperDigest]
-            + request.arguments
+        task.arguments = ["-e", authorization, prompt] + arguments
         task.environment = ["PATH": "/usr/bin:/bin:/usr/sbin:/sbin"]
         let pipe = Pipe()
         task.standardOutput = pipe
@@ -94,6 +127,6 @@ enum Administrator {
         guard task.terminationStatus == 0, let reply = String(data: data, encoding: .utf8) else {
             throw Block.unknown
         }
-        return try request.results(reply.trimmingCharacters(in: .newlines))
+        return reply.trimmingCharacters(in: .newlines)
     }
 }

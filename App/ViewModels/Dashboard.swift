@@ -92,6 +92,50 @@ struct Plan: Identifiable {
         }
     }
 
+    /// 2026-12-13: Hold the change lock through authorization and device discovery.
+    /// Only scans are retried while Core Audio reconnects, never the privileged action.
+    func restartAudio() {
+        guard !changing, !loading else { return }
+        changing = true
+        Task {
+            defer {
+                changing = false
+                rescan = false
+                refresh()
+            }
+            do {
+                try await Task.detached { try Administrator.restartAudio() }.value
+                let snapshot = await Task.detached { () -> [Driver]? in
+                    for attempt in 0..<10 {
+                        if attempt > 0 {
+                            try? await Task.sleep(nanoseconds: 500_000_000)
+                        }
+                        if let devices = try? Vault.system.list(AudioService.scan()),
+                           !devices.contains(where: { $0.pending }) {
+                            return devices
+                        }
+                    }
+                    return nil
+                }.value
+                if let snapshot {
+                    rows = snapshot
+                    failure = nil
+                    result = tr("音频服务已重启，已重新检测设备。", "Audio service restarted. Devices rescanned.")
+                } else {
+                    result = tr("音频服务已重启，尚未确认所有设备状态。请稍后重新检测。",
+                                "Audio restarted. Some devices are still unverified. Scan again shortly.")
+                }
+            } catch Block.cancelled {
+                return
+            } catch Block.permission {
+                result = Block.permission.message
+            } catch {
+                result = tr("无法确认音频服务是否已重启。请检查声音设置，必要时保存工作并重启 Mac。",
+                            "Could not verify the restart. Check Sound settings and restart your Mac if needed.")
+            }
+        }
+    }
+
     /// One prompt covers only the reviewed selection. Refresh after a cancellation
     /// or ambiguous outcome as another login session could have changed the inventory.
     func apply(_ request: Plan, approveRepair: Bool) {

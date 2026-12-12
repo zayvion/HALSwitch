@@ -1,25 +1,5 @@
 import Foundation
 
-/// Parse only stable three-part tags, also safe as a single HTTPS path component.
-struct Version: Comparable {
-    private let numbers: [Int]
-
-    /// Reject overflow, whitespace, prerelease tags and incomplete versions.
-    init?(_ text: String) {
-        let value = text.hasPrefix("v") ? String(text.dropFirst()) : text
-        let parts = value.split(separator: ".", omittingEmptySubsequences: false)
-        guard parts.count == 3, parts.allSatisfy({ !$0.isEmpty && $0.utf8.allSatisfy { (48...57).contains($0) } })
-        else { return nil }
-        numbers = parts.compactMap { Int($0) }
-        if numbers.count != 3 { return nil }
-    }
-
-    /// Compare numeric components instead of alphabetic tag ordering.
-    static func < (lhs: Self, rhs: Self) -> Bool {
-        lhs.numbers.lexicographicallyPrecedes(rhs.numbers)
-    }
-}
-
 /// Only display release notes as text. Ignore links from the response.
 struct Release: Decodable {
     let tag_name: String
@@ -27,23 +7,72 @@ struct Release: Decodable {
     let draft: Bool
     let prerelease: Bool
 
-    /// A missing configuration disables all network activity.
-    static func repository(_ owner: String, _ name: String) -> String? {
-        guard [owner, name].allSatisfy({
-            $0.range(of: "^[a-zA-Z0-9_-]+$", options: .regularExpression) != nil
-        }) else { return nil }
-        return owner + "/" + name
-    }
-
     /// Invalid metadata must not be reported as a successful check.
     func newer(than current: String) throws -> Bool {
         guard !draft, !prerelease, let remote = Version(tag_name), let local = Version(current)
         else { throw Block.unknown }
         return remote > local
     }
+}
 
-    /// Manual checks bypass the daily schedule, but must still observe server backoff.
-    static func due(now: Double, last: Double, retry: Double, manual: Bool) -> Bool {
-        now >= retry && (manual || last == 0 || now - last >= 86400)
+/// Track the highest displayed marketing version independently of online update checks.
+struct ReleaseNotesHistory {
+    let defaults: UserDefaults
+    private let key = "lastDisplayedReleaseNotesVersion"
+
+    /// 2026-12-13: Ignore rebuilds and downgrades. A fresh profile sees its installed version once.
+    func shouldPresent(_ installed: String) -> Bool {
+        guard let current = Version(installed) else { return false }
+        guard let previous = defaults.string(forKey: key).flatMap(Version.init) else { return true }
+        return current > previous
     }
+
+    /// Record only visible sheets, including those opened manually from About.
+    func didPresent(_ installed: String) {
+        guard shouldPresent(installed) else { return }
+        defaults.set(installed, forKey: key)
+    }
+}
+
+/// Read the static feed first. Neither request consumes anonymous REST API quota.
+extension Release {
+    /// Accept only stable metadata or a redirect to this repository's exact tag page.
+    static func latest(
+        repository: String,
+        fetch: (URLRequest) async throws -> (Data, URLResponse)
+    ) async throws -> Release {
+        let parts = repository.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 2,
+              UpdateTarget.repository(String(parts[0]), String(parts[1])) == repository,
+              let feed = URL(string: "https://\(parts[0]).github.io/\(parts[1])/version.json"),
+              let latest = URL(string: "https://github.com/\(repository)/releases/latest")
+        else { throw Block.unknown }
+
+        // A missing Pages deployment or an invalid manifest must not block update checks.
+        let request = URLRequest(url: feed, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5)
+        if let (data, response) = try? await fetch(request),
+           (response as? HTTPURLResponse)?.statusCode == 200,
+           let release = try? JSONDecoder().decode(Release.self, from: data),
+           !release.draft, !release.prerelease, Version(release.tag_name) != nil {
+            return release
+        }
+
+        // URLSession follows redirects. HEAD avoids downloading the release page.
+        try Task.checkCancellation()
+        var fallback = URLRequest(url: latest, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 7)
+        fallback.httpMethod = "HEAD"
+        let (_, response) = try await fetch(fallback)
+        guard let http = response as? HTTPURLResponse else { throw Block.unknown }
+        guard http.statusCode == 200 else { throw ReleaseHTTPError(status: http.statusCode) }
+        guard let url = http.url,
+              Version(url.lastPathComponent) != nil,
+              url.absoluteString == "https://github.com/\(repository)/releases/tag/\(url.lastPathComponent)"
+        else { throw Block.unknown }
+        return Release(tag_name: url.lastPathComponent, body: nil, draft: false, prerelease: false)
+    }
+}
+
+/// Preserve the final HTTP status without treating every access error as a rate limit.
+struct ReleaseHTTPError: Error {
+    let status: Int
 }

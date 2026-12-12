@@ -3,8 +3,10 @@ import SwiftUI
 /// Shared About and update panel. Release text is never interpreted as markup.
 struct AboutView: View {
     @ObservedObject var updates: UpdateService
+    @ObservedObject var model: Dashboard
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
+    @State private var showReleaseNotes = false
     @AppStorage("automatic") private var automatic = true
 
     var body: some View {
@@ -16,7 +18,15 @@ struct AboutView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading) {
                     Text("HALSwitch").font(.title.bold())
-                    Text(tr("版本 ", "Version ") + updates.version).foregroundStyle(.secondary)
+                    HStack {
+                        Text(tr("版本 ", "Version ") + updates.version).foregroundStyle(.secondary)
+                        // 2026-12-13: Manual access stays available with automatic checks disabled.
+                        Button(tr("更新日志", "What’s New")) { showReleaseNotes = true }
+                            .buttonStyle(.link)
+                            .sheet(isPresented: $showReleaseNotes) {
+                                ReleaseNotesView(updates: updates)
+                            }
+                    }
                 }
             }
             HStack {
@@ -38,19 +48,42 @@ struct AboutView: View {
             Toggle(tr("自动检查更新", "Automatically check for updates"), isOn: $automatic)
                 .toggleStyle(.switch)
                 .onChange(of: automatic) { enabled in
-                    if enabled { Task { await updates.check() } }
+                    if enabled {
+                        Task { await updates.check(.enabled) }
+                    } else {
+                        updates.prompt = nil
+                    }
                 }
-            Text(tr("每 24 小时检查 GitHub Releases，不会自动下载安装。", "Checks GitHub Releases daily. No automatic downloads."))
+            Text(tr("每次启动时检查更新。确认后才会下载安装并重新打开应用。",
+                    "Checks on launch. Download, install and relaunch only after confirmation."))
                 .foregroundStyle(.secondary)
             if let release = updates.release, let page = updates.page {
-                Text(tr("发现新版本 ", "New version ") + release.tag_name).bold()
-                ScrollView { Text(verbatim: String((release.body ?? "").prefix(1500))) }.frame(height: 100)
-                Link(tr("查看发布页", "View Release"), destination: page)
+                Text(tr("发现新版本 ", "New version ") + release.tag_name)
+                    .bold()
+                    .onAppear { updates.prompt = nil }
+                    .onChange(of: release.tag_name) { _ in updates.prompt = nil }
+                // The redirect fallback provides a tag without release notes.
+                if let body = release.body, !body.isEmpty {
+                    ScrollView {
+                        Text(verbatim: String(body.prefix(1500)))
+                    }
+                    .frame(height: 100)
+                }
+                HStack {
+                    Link(tr("查看发布页", "View Release"), destination: page)
+                    Spacer()
+                    Button(tr("下载并安装", "Download and Install")) {
+                        dismiss()
+                        updates.install(release)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(model.changing || model.plan != nil || updates.checking || updates.installing)
+                }
             }
             if !updates.status.isEmpty { Text(updates.status) }
             HStack {
                 Button(tr("检查更新", "Check for Updates")) {
-                    Task { await updates.check(manual: true) }
+                    Task { await updates.check(.manual) }
                 }.disabled(updates.checking)
                 if updates.checking { ProgressView().controlSize(.small) }
                 Spacer()

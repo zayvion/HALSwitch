@@ -11,6 +11,9 @@ struct Endpoint: Codable, Equatable {
     let busy: Bool
     let primary: Bool
     let grouped: Bool
+
+    /// Optional so records written before hidden-device discovery remain readable.
+    var hidden: Bool? = nil
 }
 
 /// Snapshot of plug-in ownership, including physical siblings that veto a move.
@@ -67,9 +70,12 @@ enum AudioService {
         return result
     }
 
-    /// Ask the publishing plug-in to resolve the UID back to the same live object.
+    /// Resolve a UID through either the publishing plug-in or the system registry.
     private static func translate(_ uid: String, in plugin: AudioObjectID) -> AudioObjectID {
-        var address = AudioObjectPropertyAddress(mSelector: kAudioPlugInPropertyTranslateUIDToDevice,
+        let selector = plugin == kAudioObjectSystemObject
+            ? kAudioHardwarePropertyTranslateUIDToDevice
+            : kAudioPlugInPropertyTranslateUIDToDevice
+        var address = AudioObjectPropertyAddress(mSelector: selector,
                                                  mScope: kAudioObjectPropertyScopeGlobal, mElement: 0)
         var result: AudioObjectID = 0
         var size = UInt32(MemoryLayout<AudioObjectID>.size)
@@ -80,6 +86,20 @@ enum AudioService {
                                                     &pointer, &size, &result)
             return status == noErr ? result : 0
         }
+    }
+
+    /// 2026-12-13: Some HAL drivers omit hidden devices from both public lists.
+    /// The bundle suffix is only a hint. Require the exact UID and both registries to agree.
+    private static func hiddenCandidate(_ bundle: String, plugin: AudioObjectID, visible: [AudioObjectID]) throws -> AudioObjectID? {
+        guard let suffix = bundle.split(separator: ".").last else { return nil }
+        let uid = String(suffix) + "_UID"
+        let device = translate(uid, in: plugin)
+        guard device != kAudioObjectUnknown, !visible.contains(device),
+              translate(uid, in: AudioObjectID(kAudioObjectSystemObject)) == device,
+              try string(device, kAudioDevicePropertyDeviceUID) == uid,
+              try read(device, kAudioDevicePropertyIsHidden, UInt32(0)) != 0
+        else { return nil }
+        return device
     }
 
     /// Cross-check the global device list against the plug-in's own list.
@@ -123,17 +143,29 @@ enum AudioService {
                 }
             }
             var endpoints: [Endpoint] = []
-            for device in try ids(plugin, kAudioPlugInPropertyDeviceList) {
+            // 2026-12-13: Keep hidden endpoints out of the public list, but include
+            // them in the same safety checks and confirmation token as visible ones.
+            var devices = Set(try ids(plugin, kAudioPlugInPropertyDeviceList))
+            if let candidate = try hiddenCandidate(bundle, plugin: plugin, visible: all) {
+                devices.insert(candidate)
+            }
+            for device in devices {
                 let uid = try string(device, kAudioDevicePropertyDeviceUID)
                 let type = try read(device, kAudioDevicePropertyTransportType, UInt32(0))
                 let owned = translate(uid, in: plugin) == device
+                let hidden = !all.contains(device)
+                    && (try? read(device, kAudioDevicePropertyIsHidden, UInt32(0))) == 1
+                let verifiedHidden = hidden
+                    && translate(uid, in: system) == device
+                    && (try? read(device, kAudioDevicePropertyDeviceIsAlive, UInt32(0))) == 1
                 let running = try? read(device, kAudioDevicePropertyDeviceIsRunningSomewhere, UInt32(0))
                 endpoints.append(Endpoint(
                     uid: uid, name: try string(device, kAudioObjectPropertyName),
                     input: try !ids(device, kAudioDevicePropertyStreams, kAudioObjectPropertyScopeInput).isEmpty,
                     output: try !ids(device, kAudioDevicePropertyStreams, kAudioObjectPropertyScopeOutput).isEmpty,
-                    virtual: type == kAudioDeviceTransportTypeVirtual && owned && all.contains(device),
-                    busy: running != 0, primary: defaults.contains(device), grouped: members.contains(uid)
+                    virtual: type == kAudioDeviceTransportTypeVirtual && owned && (all.contains(device) || verifiedHidden),
+                    busy: running != 0, primary: defaults.contains(device), grouped: members.contains(uid),
+                    hidden: verifiedHidden ? true : nil
                 ))
             }
             inventory.devices[bundle] = endpoints.sorted { $0.uid < $1.uid }

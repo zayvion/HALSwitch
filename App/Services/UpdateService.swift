@@ -1,13 +1,20 @@
+import Security
 import SwiftUI
 
-/// Ordinary user process only. No driver data is attached to release requests.
+/// Public discovery never uploads device data. Only explicit consent starts the signed installer.
 @MainActor final class UpdateService: ObservableObject {
-    @Published var release: Release?
-    @Published var status = ""
-    @Published var checking = false
+    @Published private(set) var release: Release?
+    @Published private(set) var status = ""
+    @Published private(set) var checking = false
+    @Published private(set) var installing = false
+    @Published var prompt: Release?
+    @Published var failure: InstallationFailure?
+
     private let defaults = UserDefaults.standard
+    private var schedule = UpdateSchedule()
+    private var retry: Double = 0
     private var report = false
-    private let repository = Release.repository(
+    private let repository = UpdateTarget.repository(
         Bundle.main.object(forInfoDictionaryKey: "GITHUB_OWNER") as? String ?? "",
         Bundle.main.object(forInfoDictionaryKey: "GITHUB_REPO") as? String ?? ""
     )
@@ -19,68 +26,111 @@ import SwiftUI
         return URL(string: "https://github.com/\(repository)")
     }
 
-    /// Build links from the configured repository and validated stable tag only.
+    /// Manual recovery stays on this repository's validated tag page.
     var page: URL? {
         guard let repository, let release, Version(release.tag_name) != nil else { return nil }
         return URL(string: "https://github.com/\(repository)/releases/tag/\(release.tag_name)")
     }
 
-    /// Preserve the reason for automatic backoff so a manual check can explain it.
-    private func backoff(until date: Double, reason: String) {
-        defaults.set(date, forKey: "nextAttempt")
-        defaults.set(reason, forKey: "lastFailure")
-        if report { status = reason }
+    /// One service per process. Reopening the window doesn't restart a cancelled view task.
+    func launch() {
+        Task { await check(.launch) }
     }
 
-    /// Coalesce concurrent user and timer requests. Only valid responses advance last success.
-    func check(manual: Bool = false) async {
-        guard manual || defaults.object(forKey: "automatic") as? Bool != false else { return }
-        guard let repository, let url = URL(string: "https://api.github.com/repos/\(repository)/releases/latest") else {
+    /// 2026-12-13: Launch checks bypass yesterday's schedule. A concurrent manual request
+    /// upgrades the pending check to a visible one without issuing a second network request.
+    func check(_ trigger: UpdateSchedule.Trigger = .periodic) async {
+        guard !installing else { return }
+        let manual = trigger == .manual
+        guard let repository else {
             if manual { status = tr("尚未配置发布仓库", "No release repository configured") }
             return
         }
+        let now = Date().timeIntervalSince1970
+        guard schedule.shouldCheck(trigger, automatic: automatic, now: now,
+                                   last: defaults.double(forKey: "last"), retry: retry) else { return }
         if checking {
             report = report || manual
             return
         }
-        let now = Date().timeIntervalSince1970
-        guard Release.due(now: now, last: defaults.double(forKey: "last"),
-                          retry: defaults.double(forKey: "nextAttempt"), manual: manual) else {
-            if manual {
-                status = defaults.string(forKey: "lastFailure") ?? tr("请稍后再试", "Try again later")
-            }
-            return
-        }
         checking = true
+        status = ""
         report = manual
         defer { checking = false }
         do {
-            let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12)
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse else { throw Block.unknown }
-            if http.statusCode == 403 || http.statusCode == 429 {
-                let reset = Double(http.value(forHTTPHeaderField: "X-RateLimit-Reset") ?? "") ?? 0
-                let wait = Double(http.value(forHTTPHeaderField: "Retry-After") ?? "") ?? 60
-                backoff(until: max(reset, now + wait),
-                        reason: tr("GitHub 请求受限，请稍后再试", "GitHub rate limit reached. Try later"))
-                return
+            let candidate = try await Release.latest(repository: repository) { request in
+                try await URLSession.shared.data(for: request)
             }
-            guard http.statusCode == 200 else {
-                let reason = http.statusCode == 404
-                    ? tr("暂无可访问的正式版本", "No accessible stable release")
-                    : "GitHub HTTP \(http.statusCode)"
-                backoff(until: now + 300, reason: reason)
-                return
-            }
-            let candidate = try JSONDecoder().decode(Release.self, from: data)
+            guard automatic || report else { return }
             release = try candidate.newer(than: version) ? candidate : nil
-            defaults.removeObject(forKey: "lastFailure")
-            defaults.removeObject(forKey: "nextAttempt")
+            retry = 0
             defaults.set(Date().timeIntervalSince1970, forKey: "last")
-            status = release == nil && report ? tr("已是最新版本", "Up to date") : ""
+            if let release {
+                // A manual result is already visible in About. Never add a second alert over it.
+                if schedule.announce(release.tag_name) && !report {
+                    prompt = release
+                }
+            } else {
+                prompt = nil
+                if report { status = tr("已是最新版本", "Up to date") }
+            }
+        } catch let error as ReleaseHTTPError {
+            retry = Date().timeIntervalSince1970 + 300
+            if report {
+                status = error.status == 404
+                    ? tr("暂无可访问的正式版本", "No accessible stable release")
+                    : "GitHub HTTP \(error.status)"
+            }
         } catch {
-            let reason = error is URLError ? error.localizedDescription : tr("无法判断版本", "Invalid release metadata")
-            backoff(until: now + 60, reason: reason)
+            retry = Date().timeIntervalSince1970 + 60
+            if report {
+                status = error is URLError ? error.localizedDescription : tr("无法判断版本", "Invalid release metadata")
+            }
+        }
+    }
+
+    /// Do not resume a previously queued notification after the user disables checks.
+    private var automatic: Bool {
+        defaults.object(forKey: "automatic") as? Bool != false
+    }
+
+    /// Pin the version visible at confirmation. Hold the dashboard lock until Sparkle
+    /// terminates this application or the installer fails and returns control.
+    func install(_ selected: Release) {
+        guard !installing, selected.tag_name == release?.tag_name,
+              let target = UpdateTarget(bundle: .main, tag: selected.tag_name) else { return }
+        prompt = nil
+        installing = true
+        failure = nil
+        Task {
+            // On success Sparkle closes this process before this task could return.
+            let reason = await Task.detached { Self.runInstaller(target) }.value
+            installing = false
+            if reason != .cancelled { failure = reason }
+        }
+    }
+
+    /// Verify the sealed app and nested code before launching the unprivileged installer.
+    /// No shell, authorization script or HALSwitchHelper participates in an update.
+    private nonisolated static func runInstaller(_ target: UpdateTarget) -> InstallationFailure {
+        let host = Bundle.main.bundleURL
+        let flags = SecCSFlags(rawValue: kSecCSCheckNestedCode | kSecCSStrictValidate | kSecCSCheckAllArchitectures)
+        var code: SecStaticCode?
+        guard SecStaticCodeCreateWithPath(host as CFURL, [], &code) == errSecSuccess, let code,
+              SecStaticCodeCheckValidity(code, flags, nil) == errSecSuccess else { return .unverified }
+        let process = Process()
+        process.executableURL = host.appendingPathComponent(
+            "Contents/Helpers/HALSwitchUpdater.app/Contents/MacOS/HALSwitchUpdater"
+        )
+        process.arguments = [target.tag]
+        do {
+            try process.run()
+            process.waitUntilExit()
+            guard process.terminationReason == .exit else { return .unavailable }
+            return InstallationFailure(rawValue: process.terminationStatus) ?? .unavailable
+        } catch {
+            NSLog("HALSwitch could not launch its installer: %@", error.localizedDescription)
+            return .unavailable
         }
     }
 }

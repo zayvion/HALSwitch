@@ -27,6 +27,11 @@ struct Driver: Identifiable, Equatable {
     var id: String { Self.key(file) }
     var name: String { endpoints.first?.name ?? String(file.dropLast(7)) }
 
+    /// Only label the whole driver hidden when every live endpoint is hidden.
+    var hiddenOnly: Bool {
+        installed && !stored && !pending && !endpoints.isEmpty && endpoints.allSatisfy { $0.hidden == true }
+    }
+
     /// Bind the confirmation to the package, operation, device list and previous change.
     var token: String {
         let encoder = JSONEncoder()

@@ -29,5 +29,20 @@
     <string>$(GITHUB_OWNER)</string>
     <key>GITHUB_REPO</key>
     <string>$(GITHUB_REPO)</string>
+    <!-- HALSwitch checks for releases. Sparkle runs only after explicit approval. -->
+    <key>SUEnableAutomaticChecks</key>
+    <false/>
+    <key>SUAllowsAutomaticUpdates</key>
+    <false/>
+    <key>SUEnableSystemProfiling</key>
+    <false/>
+    <key>SUPublicEDKey</key>
+    <string>PTFz34NV7BDKkEU4Z8xDY02q2wYDpqtncD2c3hVXnOA=</string>
+    <key>SUVerifyUpdateBeforeExtraction</key>
+    <true/>
+    <key>SURequireSignedFeed</key>
+    <true/>
+    <key>SUSignedFeedFailureExpirationInterval</key>
+    <integer>0</integer>
 </dict>
 </plist>
