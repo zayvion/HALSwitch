@@ -7,7 +7,6 @@ struct MainView: View {
     @ObservedObject var updates: UpdateService
     @State private var showReleaseNotes = false
     @State private var showBasics = false
-    @State private var confirmRestart = false
     @State private var help = false
     private let tick = Timer.publish(every: 600, on: .main, in: .common).autoconnect()
 
@@ -58,24 +57,25 @@ struct MainView: View {
                 }
             // Keep this advice visible even if the system menu lags behind a successful scan.
             HStack(spacing: 12) {
-                Text(tr("关闭虚拟声卡后，如果系统声音列表中仍显示该声卡，请重启音频服务。",
-                        "If a disabled device still appears in Sound settings, restart the audio service."))
+                Text(tr("关闭虚拟声卡后，请重启音频服务，让设备从系统声音列表中隐藏。",
+                        "After disabling a device, restart the audio service to hide it in Sound settings."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button(tr("重启音频服务…", "Restart Audio Service…")) {
-                    confirmRestart = true
+                    model.offerRestart = true
                 }
                 .disabled(model.loading || model.changing)
-                .alert(tr("重启音频服务？", "Restart Audio Service?"), isPresented: $confirmRestart) {
-                    Button(tr("取消", "Cancel"), role: .cancel) {}
+                // 2026-12-14: Manual and post-disable restarts share the same explicit consent.
+                .alert(tr("重启音频服务？", "Restart Audio Service?"), isPresented: $model.offerRestart) {
+                    Button(tr("稍后", "Later"), role: .cancel) {}
                     Button(tr("重启音频服务", "Restart Audio Service"), role: .destructive) {
                         model.restartAudio()
                     }
                 } message: {
-                    Text(tr("这会短暂中断这台 Mac 上所有用户的播放、通话和录音。请先保存录音。管理员授权后将重启音频服务并自动复查设备，不会重启 Mac。",
-                            "Playback, calls and recording will be interrupted for all users. Save recordings first. After administrator approval, audio will restart and devices will be rescanned. Your Mac will stay on."))
+                    Text(tr("关闭虚拟声卡后，请重启音频服务以刷新系统声音列表。\n\n这会短暂中断这台 Mac 上所有用户的播放、通话和录音。请先保存录音。管理员授权后将重启音频服务并自动复查设备，不会重启 Mac。",
+                            "Restart audio after disabling a device to refresh Sound settings.\n\nPlayback, calls and recording will be interrupted for all users. Save recordings first. After administrator approval, audio will restart and devices will be rescanned. Your Mac will stay on."))
                 }
             }
             Spacer(minLength: 0)
@@ -188,7 +188,7 @@ struct MainView: View {
         Binding(
             get: {
                 updates.prompt != nil && !showReleaseNotes && !model.about && !model.changing
-                    && model.plan == nil && model.result == nil && !confirmRestart && !showBasics && !help
+                    && model.plan == nil && model.result == nil && !model.offerRestart && !showBasics && !help
             },
             set: { visible in
                 if !visible { updates.prompt = nil }

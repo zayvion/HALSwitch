@@ -72,9 +72,11 @@ open HALSwitch.xcodeproj
 > [!WARNING]
 > **Changes affect everyone on this Mac.** Save your work and stop playback, recording and casting. If the device is your default input or output, select a different one in **System Settings → Sound** first.
 
+HALSwitch recognizes selected ToDesk and Sunlogin (AweSun) drivers. When it finds a matching installed app, the list shows its icon and localized name above the device name. Unmatched devices keep the waveform icon and original name.
+
 1. **Check what will change.** Click ⓘ for the plug-in filename, version and audio directions. Expand **Affected devices** to see the full list. In the preview, switching off Studio Loop disables both devices it provides.
 2. **Disable the plug-in.** Turn off its switch, review the devices in the confirmation window and click **Disable devices**. Approve the macOS administrator prompt. The helper runs only for the requested change.
-3. **Verify the result.** Check that the inputs and outputs disappear from **System Settings → Sound**. The disabled entry stays in HALSwitch.
+3. **Restart audio and verify the result.** After disabling, click **Restart Audio Service** and authorize the brief interruption for all users. If you choose **Later**, use the same button in the main window. After the restart, check that the inputs and outputs disappear from **System Settings → Sound**. The disabled entry stays in HALSwitch.
 4. **Restore audio.** Turn the switch back on and confirm **Restore devices**. You can also choose **Undo Last Change** or **Restore All**. Review any restricted items that will be skipped. Test recording, playback or casting in the original app.
 
 **When the host app is closed**, an installed plug-in can still be disabled. Without live endpoints, macOS may not reveal a hardware dependency. Verify its name and origin before confirming that it is a standalone virtual device. The switch tracks installation in the HAL directory. Test actual audio in the host app.
@@ -89,7 +91,7 @@ open HALSwitch.xcodeproj
 | Enabled (hidden) | Like Meeting Bridge above, the driver is loaded but all its devices are hidden from Sound settings. Click ⓘ to see which devices are hidden. |
 | Installed | The plug-in is installed with no active devices. Confirm it only provides virtual devices before disabling it. |
 | Restricted | Follow the message under the device. Remove it from any aggregate or multi-output device in **Audio MIDI Setup**. For signature or permission issues, contact the vendor and leave permissions intact. |
-| Pending after disabling | If still listed in Sound, save recordings and end calls. Click Restart Audio Service…, confirm and authorize. Audio stops briefly for all users, then devices are rescanned. If still listed, save your work and restart your Mac. |
+| Pending after disabling | Save recordings and end calls. Click Restart Audio Service…, confirm and authorize. Audio stops briefly for all users, then devices are rescanned. If still listed, save your work and restart your Mac. |
 | Pending after restoring | Open the host app and scan again. If the device is still missing, save your work, restart your Mac and check Sound settings again. |
 | Destination occupied | A vendor update may have reinstalled the plug-in. Keep both copies, compare their versions and contact the vendor. Never overwrite either copy. |
 
@@ -112,7 +114,7 @@ When you disable a plug-in, HALSwitch moves the entire `.driver` bundle from `/L
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/en-notes-dark.png">
-    <img src="docs/images/en-notes-light.png" width="47%" alt="First screen of What’s New. Scroll to read more changes.">
+    <img src="docs/images/en-notes-light.png" width="47%" alt="What’s New in 0.1.3, with app recognition and audio restart prompts.">
   </picture>
 </p>
 

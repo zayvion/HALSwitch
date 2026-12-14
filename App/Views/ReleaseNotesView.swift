@@ -13,35 +13,24 @@ struct ReleaseNotesView: View {
     }
 
     /// Keep the version guard in sync with MARKETING_VERSION to avoid showing stale notes.
-    private static let notesVersion = "0.1.2"
+    private static let notesVersion = "0.1.3"
 
     /// Never substitute notes for a different release when the catalog has not yet been updated.
     private var highlights: [Highlight] {
         guard updates.version == Self.notesVersion else { return [] }
         return [
+            // 2026-12-14: Keep the two approved sections in sync with the v0.1.3 release.
             Highlight(
-                symbol: "arrow.down.circle",
-                title: tr("启动时检查更新", "Check for updates on launch"),
-                detail: tr("发现新版时可选择下载并安装。校验通过后，应用会自动重新打开。",
-                           "Choose Download and Install to verify the update and reopen HALSwitch.")
+                symbol: "app.badge",
+                title: tr("更直观地识别虚拟声卡", "Identify virtual audio devices at a glance"),
+                detail: tr("支持显示虚拟声卡所属应用的原生图标和应用名称，首批支持贝锐向日葵和 ToDesk。\n保留原始声卡名称，方便核对设备。无法识别所属应用时，保持原有显示方式。",
+                           "See the app’s native icon and name, starting with Sunlogin (AweSun) and ToDesk. The original device name stays visible. Unrecognized devices keep their previous appearance.")
             ),
             Highlight(
                 symbol: "arrow.triangle.2.circlepath",
-                title: tr("重启音频服务", "Restart the audio service"),
-                detail: tr("设备变更待生效时，可重启音频服务并自动复查。",
-                           "Restart audio to apply pending changes and check devices again.")
-            ),
-            Highlight(
-                symbol: "questionmark.circle",
-                title: tr("了解虚拟声卡", "Learn about virtual audio devices"),
-                detail: tr("在主窗口查看常见用途和停用后可能产生的影响。",
-                           "See what virtual devices do and how disabling them affects your apps.")
-            ),
-            Highlight(
-                symbol: "waveform",
-                title: tr("直接管理已安装的插件", "Manage installed plug-ins directly"),
-                detail: tr("停用独立的 HAL 虚拟插件前，无需先打开所属软件。",
-                           "Disable standalone HAL plug-ins without opening the host app first.")
+                title: tr("优化虚拟声卡停用体验", "After disabling a device"),
+                detail: tr("停用虚拟声卡后，主动提示重启音频服务，让设备从系统声音列表中隐藏。\n支持立即重启或稍后操作，无需重启 Mac。",
+                           "HALSwitch now prompts you to restart the audio service to hide the device in Sound settings. Restart audio now or later without restarting your Mac.")
             )
         ]
     }

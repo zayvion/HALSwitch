@@ -1,5 +1,45 @@
 import CoreAudio
 import SwiftUI
+import Security
+
+/// 2026-12-14: Presentation only. Keep app metadata out of the privileged change request.
+struct HostApplication {
+    let name: String
+    let icon: NSImage
+
+    /// Prefer registered copies, then check standard locations for unregistered installations.
+    /// Validate the signed identity without scanning the host's entire resource tree on every refresh.
+    static func locate(_ driver: Driver) -> URL? {
+        guard let host = driver.knownHost else { return nil }
+        let rule = "anchor apple generic and identifier \"\(host.identifier)\" and certificate leaf[subject.OU] = \"\(driver.team)\""
+        var requirement: SecRequirement?
+        guard SecRequirementCreateWithString(rule as CFString, [], &requirement) == errSecSuccess,
+              let requirement else { return nil }
+
+        let registered = NSWorkspace.shared.urlsForApplications(withBundleIdentifier: host.identifier)
+        let folders = FileManager.default.urls(for: .applicationDirectory, in: [.localDomainMask, .userDomainMask])
+        let candidates = folders.flatMap { folder in
+            host.filenames.map { folder.appendingPathComponent($0) }
+        }
+        let flags = SecCSFlags(rawValue: kSecCSDoNotValidateResources)
+        return (registered + candidates).first { url in
+            var code: SecStaticCode?
+            guard url.pathExtension == "app", Bundle(url: url)?.bundleIdentifier == host.identifier,
+                  SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess,
+                  let code else { return false }
+            return SecStaticCodeCheckValidity(code, flags, requirement) == errSecSuccess
+        }
+    }
+
+    /// Use Finder's localized name and icon together, or leave the original row untouched.
+    @MainActor init?(url: URL) {
+        let title = FileManager.default.displayName(atPath: url.path)
+        let image = NSWorkspace.shared.icon(forFile: url.path)
+        guard image.isValid, !title.isEmpty else { return nil }
+        name = title.hasSuffix(".app") ? String(title.dropLast(4)) : title
+        icon = image
+    }
+}
 
 /// Capture exactly what the user reviewed, even if an audio notification arrives meanwhile.
 struct Plan: Identifiable {
@@ -37,6 +77,8 @@ struct Plan: Identifiable {
 /// Keep observed state independent of requested changes. Never optimistically flip a switch.
 @MainActor final class Dashboard: ObservableObject {
     @Published var rows: [Driver] = []
+    @Published private(set) var hosts: [String: HostApplication] = [:]
+    @Published var offerRestart = false
     @Published var loading = false
     @Published var changing = false
     @Published var failure: String?
@@ -77,9 +119,17 @@ struct Plan: Identifiable {
         loading = true
         Task {
             do {
-                rows = try await Task.detached {
-                    try Vault.system.list(AudioService.scan())
+                // 2026-12-14: Rebuild matches on each scan so uninstalled apps disappear.
+                let (devices, locations) = try await Task.detached {
+                    let devices = try Vault.system.list(AudioService.scan())
+                    var locations: [String: URL] = [:]
+                    for driver in devices {
+                        locations[driver.id] = HostApplication.locate(driver)
+                    }
+                    return (devices, locations)
                 }.value
+                hosts = locations.compactMapValues(HostApplication.init)
+                rows = devices
                 failure = nil
             } catch {
                 failure = (error as? Block)?.message ?? tr("无法读取声音列表，请重试", "Cannot read audio devices. Retry")
@@ -153,6 +203,9 @@ struct Plan: Identifiable {
                     return (error as? Block ?? .unknown).message
                 }
             }.value
+            // 2026-12-14: A successful move can leave Core Audio's device list cached.
+            // Restores, permission-only changes and failed requests must never prompt.
+            offerRestart = result == nil && !request.revertRepair && request.rows.first?.stored == false
             changing = false
             rescan = false
             refresh()

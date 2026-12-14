@@ -10,13 +10,25 @@ struct DriverRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                Image(systemName: "waveform")
-                    .font(.title2).foregroundStyle(Color.accentColor)
-                    .frame(width: 36, height: 36)
-                    .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
-                    .accessibilityHidden(true)
+                // 2026-12-14: Unknown hosts retain the original icon, title and device controls.
+                let host = model.hosts[driver.id]
+                Group {
+                    if let host {
+                        Image(nsImage: host.icon).resizable().scaledToFit()
+                    } else {
+                        Image(systemName: "waveform")
+                            .font(.title2).foregroundStyle(Color.accentColor)
+                            .frame(width: 36, height: 36)
+                            .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
+                    }
+                }
+                .frame(width: 36, height: 36)
+                .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: driver.name).font(.headline).textSelection(.enabled)
+                    Text(verbatim: host?.name ?? driver.name).font(.headline).textSelection(.enabled)
+                    if let host, host.name != driver.name {
+                        Text(verbatim: driver.name).foregroundStyle(.secondary).textSelection(.enabled)
+                    }
                     if driver.endpoints.count > 1 {
                         Button {
                             expanded.toggle()

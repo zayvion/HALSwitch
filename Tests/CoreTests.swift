@@ -473,3 +473,29 @@ final class ReleaseFeedTests: XCTestCase {
         }
     }
 }
+
+/// 2026-12-14: Only a supported plug-in signed by the expected vendor may change a row.
+final class HostMappingTests: XCTestCase {
+    /// Both installed and stored devices use identity, even without live audio endpoints.
+    func testKnownApplications() {
+        let toDesk = Driver(file: "A.driver", bundle: "audio.existential.ToDeskOutputDriver2ch",
+                            version: "1", endpoints: [], stored: true, team: "KM56KD59W4")
+        let oray = Driver(file: "B.driver", bundle: "com.oray.sunlogin.MacVirtualAudioDevice",
+                          version: "1", endpoints: [], team: "ZBNMDRTU32")
+        XCTAssertEqual(toDesk.knownHost?.identifier, "com.youqu.todesk.mac")
+        XCTAssertEqual(oray.knownHost?.identifier, "com.oray.sunlogin.macclient")
+    }
+
+    /// A convincing filename, a bundle ID alone or an unrelated app from the same team is insufficient.
+    func testUnknownOrMismatchedIdentity() {
+        var driver = Driver(file: "ToDesk.driver", bundle: "audio.existential.ToDeskOutputDriver2ch",
+                            version: "1", endpoints: [])
+        XCTAssertNil(driver.knownHost)
+        driver.team = "ZBNMDRTU32"
+        XCTAssertNil(driver.knownHost)
+        driver = Driver(file: "ToDesk.driver", bundle: "example.unrelated",
+                        version: "1", endpoints: [], team: "ZBNMDRTU32")
+        XCTAssertNil(driver.knownHost)
+        XCTAssertEqual(driver.name, "ToDesk")
+    }
+}

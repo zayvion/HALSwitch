@@ -27,6 +27,19 @@ struct Driver: Identifiable, Equatable {
     var id: String { Self.key(file) }
     var name: String { endpoints.first?.name ?? String(file.dropLast(7)) }
 
+    /// 2026-12-14: Match verified plug-in identities only. A vendor can ship several
+    /// unrelated apps, so neither a team nor an endpoint name alone identifies a host.
+    var knownHost: (identifier: String, filenames: [String])? {
+        switch (bundle, team) {
+        case ("audio.existential.ToDeskOutputDriver2ch", "KM56KD59W4"):
+            return ("com.youqu.todesk.mac", ["ToDesk.app"])
+        case ("com.oray.sunlogin.MacVirtualAudioDevice", "ZBNMDRTU32"):
+            return ("com.oray.sunlogin.macclient", ["AweSun.app", "SunloginClient.app"])
+        default:
+            return nil
+        }
+    }
+
     /// Only label the whole driver hidden when every live endpoint is hidden.
     var hiddenOnly: Bool {
         installed && !stored && !pending && !endpoints.isEmpty && endpoints.allSatisfy { $0.hidden == true }
